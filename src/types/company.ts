@@ -12,6 +12,10 @@ export type CompanyType =
   | 'LLP'
   | 'Section 8 Company';
 
+export type DataSource = 'assessment' | 'supplementary';
+
+export type SearchScope = 'assessment' | 'all';
+
 export type SortOption =
   | 'relevance'
   | 'name-asc'
@@ -30,19 +34,27 @@ export interface Company {
   companyType: CompanyType;
   industry: string;
   roc: string;
-  authorizedCapital: number;
-  paidUpCapital: number;
+  authorizedCapital: number | null;
+  paidUpCapital: number | null;
+  aliases?: string[];
+  dataSource?: DataSource;
+  sourceNote?: string;
+  sourceUrls?: string[];
+  verifiedDate?: string;
 }
 
 export type MatchType =
   | 'exact-cin'
   | 'exact-name'
   | 'exact-previous-name'
+  | 'exact-alias'
   | 'partial-cin'
   | 'partial-name'
   | 'partial-previous-name'
+  | 'partial-alias'
   | 'fuzzy-name'
   | 'fuzzy-previous-name'
+  | 'fuzzy-alias'
   | 'none';
 
 export interface SearchResultItem {
@@ -50,6 +62,7 @@ export interface SearchResultItem {
   score: number; // Lower is better (0 = exact match, 1 = worst)
   matchType: MatchType;
   matchedPreviousName?: string;
+  matchedAlias?: string;
 }
 
 export interface SearchFilters {

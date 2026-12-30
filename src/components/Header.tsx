@@ -62,7 +62,8 @@ export function Header({
             className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[#14243A] bg-[#F7F9FC] border border-[#E5EAF1] hover:bg-[#EEF2F8] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
           >
             <Search className="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
-            <span>Company Search</span>
+            <span className="hidden sm:inline">Company Search</span>
+            <span className="sm:hidden">Search</span>
           </button>
 
           <button
@@ -81,7 +82,8 @@ export function Header({
             className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[#64748B] hover:text-[#172033] hover:bg-[#F7F9FC] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
           >
             <HelpCircle className="h-4 w-4" aria-hidden="true" />
-            <span>Help</span>
+            <span className="hidden sm:inline">Help</span>
+            <span className="sr-only sm:hidden">Help</span>
           </button>
         </nav>
       </div>

@@ -3,6 +3,7 @@ import type {
   Company,
   CompanyStatus,
   SearchFilters,
+  SearchScope,
   SortOption,
 } from '../types/company';
 import { ExportButton } from './ExportButton';
@@ -11,8 +12,11 @@ interface SearchSummaryProps {
   matchingCount: number;
   totalCount: number;
   hasQuery: boolean;
+  scope: SearchScope;
   filters: SearchFilters;
   sortBy: SortOption;
+  didYouMean?: string | null;
+  onSelectDidYouMean?: (suggestion: string) => void;
   onSortChange: (sort: SortOption) => void;
   onRemoveState: (state: string) => void;
   onRemoveStatus: (status: CompanyStatus) => void;
@@ -25,8 +29,11 @@ export function SearchSummary({
   matchingCount,
   totalCount,
   hasQuery,
+  scope,
   filters,
   sortBy,
+  didYouMean,
+  onSelectDidYouMean,
   onSortChange,
   onRemoveState,
   onRemoveStatus,
@@ -41,7 +48,11 @@ export function SearchSummary({
   return (
     <div className="mb-4 space-y-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-[#64748B]">
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          className="flex flex-wrap items-center gap-2 text-sm text-[#64748B]"
+        >
           <span>
             Showing{' '}
             <strong className="font-semibold text-[#172033]">
@@ -51,7 +62,7 @@ export function SearchSummary({
             <strong className="font-semibold text-[#172033]">
               {totalCount}
             </strong>{' '}
-            companies
+            {scope === 'assessment' ? 'assessment companies' : 'companies'}
           </span>
           {hasFilters && (
             <button
@@ -94,6 +105,21 @@ export function SearchSummary({
           />
         </div>
       </div>
+
+      {/* Inline Did You Mean for weak fuzzy matches */}
+      {didYouMean && onSelectDidYouMean && matchingCount > 0 && (
+        <p className="text-xs text-[#64748B]">
+          Did you mean:{' '}
+          <button
+            type="button"
+            onClick={() => onSelectDidYouMean(didYouMean)}
+            className="font-semibold text-[#2563EB] underline hover:text-[#1D4ED8]"
+          >
+            {didYouMean}
+          </button>
+          ?
+        </p>
+      )}
 
       {/* Active filter chips */}
       {hasFilters && (

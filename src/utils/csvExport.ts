@@ -11,8 +11,9 @@ export interface CsvExportRow {
   'Company Type': string;
   Industry: string;
   ROC: string;
-  'Authorized Capital (INR)': number;
-  'Paid-Up Capital (INR)': number;
+  'Authorized Capital (INR)': number | string;
+  'Paid-Up Capital (INR)': number | string;
+  'Data Source': string;
 }
 
 /**
@@ -29,8 +30,18 @@ export function generateCsvContent(companies: Company[]): string {
     'Company Type': c.companyType,
     Industry: c.industry,
     ROC: c.roc,
-    'Authorized Capital (INR)': c.authorizedCapital,
-    'Paid-Up Capital (INR)': c.paidUpCapital,
+    'Authorized Capital (INR)':
+      c.authorizedCapital !== null && c.authorizedCapital !== undefined
+        ? c.authorizedCapital
+        : 'Not available',
+    'Paid-Up Capital (INR)':
+      c.paidUpCapital !== null && c.paidUpCapital !== undefined
+        ? c.paidUpCapital
+        : 'Not available',
+    'Data Source':
+      c.dataSource === 'supplementary'
+        ? 'Supplementary Record'
+        : 'Assessment Dataset (Fictional)',
   }));
 
   return Papa.unparse(rows, {

@@ -1,32 +1,25 @@
 # FileSure — Smart Indian Company Search
 
-A production-quality, responsive corporate registry search application built for **FileSure**. It enables users to search across 600 fictional Indian company records using registered names, previous company names, partial queries, misspelled names, or Corporate Identification Numbers (CINs) — entirely client-side with zero backend dependencies.
+A production-quality, responsive corporate registry search application built for **FileSure**. It enables users to search Indian company records using registered names, previous company names, brand aliases/abbreviations, partial queries, misspelled names, or Corporate Identification Numbers (CINs) — entirely client-side with zero backend dependencies.
 
-> **Disclaimer:** Demonstration dataset containing fictional company records. Not official MCA data.
+> **Disclaimer:** The default **Assessment Directory** contains 600 fictional demonstration company records. Not official MCA data. An optional **All Companies** scope adds 20 supplementary public-source Indian corporate records (including **Filesure India Private Limited**) for evaluation convenience.
 
 ---
 
 ## Key Features
 
-- **Multi-Tier Smart Search Engine**: Combines deterministic exact/substring/token matching with **Fuse.js** fuzzy search and Damerau-Levenshtein token-level fallback to handle typos (e.g., `Relianc Industires` → `Reliance Industries Limited`), partial names (`Tata Motor` → `Tata Motors Limited`), historical names (`ABC Technologies`), and partial CINs (`KA2014PTC`).
-- **Input Normalization**: Case-insensitive matching, whitespace collapsing, `&` → `and` normalization, punctuation stripping, 1-character query guardrails, and safe truncation of overly long queries.
-- **State & Status Filtering**: Independent and combined multi-select filtering across 13 Indian states/UTs and 5 MCA-style statuses (`Active`, `Inactive`, `Under Process of Strike Off`, `Strike Off`, `Dormant`), with instant updates and active filter chips.
-- **Responsive Desktop & Mobile Views**: Clean, scannable data table on desktop/tablet (`md+`) and touch-friendly cards + collapsible filter drawer on mobile.
-- **Company Details Modal**: Full-record view showing all 12 fields including ROC, incorporation date, authorized/paid-up capital in INR, copy-to-clipboard CIN, and historical names.
-- **CSV Export (PapaParse)**: One-click export of all 600 companies by default, plus an optional dropdown to export only the currently filtered search results, with UTF-8 BOM and RFC 4180 CSV escaping for Excel and Google Sheets.
-- **Thoughtful Empty & Error States**: Initial guidance with clickable examples, single-character query prompt, zero-results troubleshooting suggestions, and restrictive-filter reset.
-
----
-
-## Technology Stack
-
-- **React 19** + **TypeScript**
-- **Vite 8**
-- **Tailwind CSS v4**
-- **Fuse.js** (fuzzy search)
-- **Lucide React** (icons)
-- **PapaParse** (CSV generation & escaping)
-- **Vitest** + **React Testing Library** (automated tests)
+- **Isolated Dual Search Scopes**:
+  - **Assessment Directory (Default — 600 records)**: Completely untouched original dataset (`src/data/companies.json`) with its own isolated Fuse.js index.
+  - **All Companies (620 records)**: Includes 20 verified supplementary records (`src/data/supplementaryCompanies.json`) — such as FileSure, Accenture, Microsoft, Google, Amazon, Infosys, TCS, Wipro, Deloitte, Cognizant, Capgemini, IBM, HCLTech, Tech Mahindra, Flipkart, Swiggy, Zomato (Eternal Limited), Adobe, Oracle, and Salesforce.
+  - Supplementary records are visually labeled **Supplementary Record** and display source URLs and verification dates; unverified financial fields display **"Not available"** instead of `₹0`.
+- **Multi-Tier Smart Search Engine**:
+  - Deterministic ranking: Exact CIN → Exact Registered Name → Exact Previous Name → Exact Brand Alias → Partial CIN → Name Prefix → Partial Name → Partial Previous Name / Alias → Bounded Fuzzy Match (Fuse.js + Damerau-Levenshtein fallback).
+  - Handles typos (`Relaince`, `Acccture`, `Micorosoft`, `Filesur`, `Tatta Motors`), compound names (`File Sure` ↔ `FileSure`), abbreviations (`TCS`, `IBM`, `HCL`, `Pvt Ltd` → `Private Limited`, `Ltd` → `Limited`), and historical rebrands (`Bundl Technologies` → `Swiggy Limited`, `Zomato` → `Eternal Limited`).
+  - Stop-word guardrails prevent generic queries like `Private Limited` from flooding results with hundreds of unrelated companies.
+- **Real-Time Autocomplete & Keyboard Navigation**: Accessible ARIA combobox showing company name, CIN, state, match reason, and source badge while typing, with `ArrowUp`/`ArrowDown`/`Enter`/`Escape` support.
+- **Intelligent "Did you mean...?" & Scope Suggestions**: Offers spelling suggestions when relevant, and detects when a zero-result query in **Assessment Directory** matches a supplementary company, providing a one-click switch to **All Companies**.
+- **Match Explanations & Side-by-Side Comparison**: Every result shows why it matched (e.g., *Matched by CIN*, *Matched by brand name*, *Possible spelling match*), highlights matching tokens, includes a Copy CIN button with confirmation, and supports comparing any 2 companies side-by-side.
+- **Dynamic Statistics & Responsive UI**: Live directory counts, State & Status multi-select filters, sorting, desktop table + mobile card views, `aria-live="polite"` result announcements, and UTF-8 BOM CSV export via PapaParse.
 
 ---
 
@@ -35,86 +28,62 @@ A production-quality, responsive corporate registry search application built for
 ```text
 src/
 ├── components/
-│   ├── CompanyCard.tsx       # Mobile/tablet result card
-│   ├── CompanyDetails.tsx    # Full-record modal with copy CIN
-│   ├── CompanyTable.tsx      # Desktop data table
-│   ├── EmptyState.tsx        # Initial, short-query, no-result, filter-empty states
-│   ├── ExportButton.tsx      # CSV download (all 600 or filtered subset)
-│   ├── FilterPanel.tsx       # Responsive sidebar / collapsible mobile filters
-│   ├── Header.tsx            # Brand navigation + About / Help modals
-│   ├── HighlightText.tsx     # Safe query-token highlighting
-│   ├── InfoModal.tsx         # About FileSure & Help modal
-│   ├── SearchBar.tsx         # Hero search input with clear & Enter submit
-│   ├── SearchSummary.tsx     # Result counts, active chips, sort & export
-│   └── StatusBadge.tsx       # Accessible status pills
+│   ├── CompanyCard.tsx          # Mobile card view with copy CIN & compare
+│   ├── CompanyCompareModal.tsx  # Side-by-side 2-company comparison modal
+│   ├── CompanyDetails.tsx       # Full-record modal (null-safe capital, aliases, sources)
+│   ├── CompanyTable.tsx         # Desktop table with match labels & copy CIN
+│   ├── EmptyState.tsx           # Dynamic stats, quick searches, Did you mean, scope switch
+│   ├── ExportButton.tsx         # PapaParse CSV export (all or filtered)
+│   ├── FilterPanel.tsx          # Responsive sidebar / collapsible mobile filters
+│   ├── Header.tsx               # Navigation + About / Help modals
+│   ├── HighlightText.tsx        # Safe query-token highlighting
+│   ├── InfoModal.tsx            # About FileSure & Help modal
+│   ├── SearchBar.tsx            # ARIA combobox with real-time autocomplete
+│   ├── SearchSummary.tsx        # aria-live counts, filter chips, sort & export
+│   ├── SourceBadge.tsx          # Demo Record vs Supplementary Record badge
+│   └── StatusBadge.tsx          # Accessible status pills
 ├── data/
-│   └── companies.json        # 600 deterministic fictional Indian companies
+│   ├── companies.json               # 600 original fictional assessment records (unchanged)
+│   └── supplementaryCompanies.json  # 20 verified supplementary public-source records
 ├── hooks/
-│   └── useCompanySearch.ts   # Debounced query, memoized index, filter & sort state
+│   └── useCompanySearch.ts      # Dual memoized indexes, debounced query, scope, compare state
 ├── pages/
-│   └── CompanySearchPage.tsx # Main single-page application layout
+│   └── CompanySearchPage.tsx    # Main single-page layout
 ├── types/
-│   └── company.ts            # Strongly typed Company, Filter, and Result models
+│   └── company.ts               # Strongly typed Company, Scope, Filter & Match models
 ├── utils/
-│   ├── csvExport.ts          # PapaParse CSV serialization & browser download
-│   ├── formatters.ts         # INR currency & Indian date formatting
-│   ├── fuzzySearch.ts        # Multi-tier search index, Fuse.js & ranking
-│   └── normalization.ts      # Text & CIN normalization helpers
+│   ├── csvExport.ts             # RFC 4180 CSV generation with Data Source column
+│   ├── formatters.ts            # Null-safe INR & Indian date formatting
+│   ├── fuzzySearch.ts           # Multi-tier search, Fuse.js, Damerau-Levenshtein & Did you mean
+│   └── normalization.ts         # Abbreviation expansion, stop-words, compact & CIN normalization
 └── test/
-    ├── dataset.test.ts       # Validates 600 records, unique IDs & CINs
-    ├── search.test.ts        # Validates fuzzy, previous-name, CIN, filter & CSV logic
-    └── app.test.tsx          # End-to-end UI interaction tests
+    ├── dataset.test.ts          # Validates 600 original records
+    ├── search.test.ts           # Validates core search, filters, determinism & CSV
+    ├── supplementary.test.tsx   # Validates supplementary integrity, aliases, UI & autocomplete
+    └── app.test.tsx             # End-to-end UI tests
 ```
-
-For deeper technical details, see:
-- [`docs/architecture.md`](docs/architecture.md)
-- [`docs/search-design.md`](docs/search-design.md)
-- [`docs/testing.md`](docs/testing.md)
-- [`docs/ai-development-notes.md`](docs/ai-development-notes.md)
 
 ---
 
-## Getting Started
-
-### Prerequisites
-- Node.js 20+ and npm 10+
-
-### Installation & Local Development
+## Running Locally
 
 ```bash
 npm install
-npm run dev
-```
-
-### Testing
-
-```bash
-npm test
-```
-
-### Production Build & Lint
-
-```bash
-npm run build
-npm run lint
-npm run preview
+npm run dev      # Start local dev server
+npm test         # Run Vitest test suite (31 tests)
+npm run build    # Type-check and build production bundle
+npm run lint     # Run oxlint
 ```
 
 ---
 
 ## Deployment (Vercel)
 
-This project is pre-configured for zero-config static deployment on Vercel (`vercel.json`):
-
-1. Push the repository to GitHub.
-2. Import the repository in [Vercel](https://vercel.com/new).
-3. Keep the detected Vite settings (`Build Command: npm run build`, `Output Directory: dist`).
-4. Click **Deploy** — no environment variables or backend services are required.
+Configured via `vercel.json` (`Build Command: npm run build`, `Output Directory: dist`). No environment variables or backend services are required.
 
 ---
 
-## Engineering Decisions & Limitations
+## Known Limitations & Future Scalability
 
-- **Client-Side Index**: Indexing 600 records in memory takes < 5ms and runs searches in < 2ms, eliminating backend latency and hosting costs. For datasets > 25,000 records, search should move to a server/edge index (e.g., Meilisearch or Postgres `pg_trgm`).
-- **False-Positive Control**: Single-character queries are blocked with a helpful prompt, and fuzzy scores are strictly capped so unrelated queries return clean zero-result states.
-- **No Unnecessary Router**: Since FileSure is a focused single-page search experience with modal details, React Router was omitted to keep the bundle lean.
+- **Client-Side Index**: Indexes 600 / 620 records in memory in a few milliseconds. For datasets > 25,000–1M+ companies, migrate search indexing to a backend engine (e.g., Meilisearch, Typesense, or PostgreSQL `pg_trgm`).
+- **Capital Data for Supplementary Records**: Unverified authorized/paid-up capital values for the 20 supplementary public-source companies are intentionally stored as `null` and rendered as `"Not available"`.

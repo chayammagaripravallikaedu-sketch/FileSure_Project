@@ -19,7 +19,7 @@ describe('FileSure Company Search UI', () => {
   it('shows fuzzy search results and opens company details modal', async () => {
     render(<App />);
     const input = screen.getByPlaceholderText(
-      'Search by company name, previous name or CIN...'
+      /Search by company name, previous name or CIN/i
     );
     fireEvent.change(input, { target: { value: 'Relianc Industires' } });
     fireEvent.submit(input.closest('form')!);
@@ -39,7 +39,7 @@ describe('FileSure Company Search UI', () => {
   it('prompts user when entering a single character', async () => {
     render(<App />);
     const input = screen.getByPlaceholderText(
-      'Search by company name, previous name or CIN...'
+      /Search by company name, previous name or CIN/i
     );
     fireEvent.change(input, { target: { value: 'A' } });
     fireEvent.submit(input.closest('form')!);
